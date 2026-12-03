@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Коды Roblox">
+<title>Коды Roblox</title>
+<style>
+body{margin:0;padding:calc(env(safe-area-inset-top) + 16px) 16px 40px;background:#111;color:#fff;font-family:-apple-system,sans-serif}
+input,button{font-size:16px;border:0;border-radius:10px;padding:12px}
+input{width:100%;box-sizing:border-box;margin-bottom:8px;background:#222;color:#fff}
+button{background:#0a84ff;color:#fff}
+.card{background:#1c1c1e;border-radius:14px;padding:14px;margin-top:10px}
+.code{font:18px monospace;margin:8px 0;word-break:break-all}
+.del{background:#ff453a;margin-left:8px}
+</style>
+</head>
+<body>
+<h1>🎮 Коды Roblox</h1>
+<input id="game" placeholder="Название игры">
+<input id="code" placeholder="Промокод" autocapitalize="off" autocorrect="off">
+<button onclick="add()">Добавить</button>
+<h3>Мои коды</h3>
+<input id="search" placeholder="🔍 Поиск по игре" oninput="show()">
+<div id="list"></div>
+<script>
+const $=id=>document.getElementById(id);
+let data=[];
+try{data=JSON.parse(localStorage.getItem('codes'))||[]}catch(e){}
+function save(){localStorage.setItem('codes',JSON.stringify(data));show()}
+function add(){
+ const g=$('game').value.trim(),c=$('code').value.trim();
+ if(!g||!c)return;
+ data.unshift({g,c});
+ $('code').value='';
+ save();
+}
+function el(tag,text,cls){
+ const e=document.createElement(tag);
+ e.textContent=text;e.className=cls||'';
+ return e;
+}
+function show(){
+ const q=$('search').value.toLowerCase();
+ $('list').innerHTML='';
+ data.filter(x=>x.g.toLowerCase().includes(q)).forEach(x=>{
+  const d=el('div','','card');
+  const copy=el('button','Копировать');
+  copy.onclick=()=>navigator.clipboard.writeText(x.c).then(()=>copy.textContent='✅ Готово');
+  const del=el('button','Удалить','del');
+  del.onclick=()=>{data.splice(data.indexOf(x),1);save()};
+  d.append(el('b',x.g),el('div',x.c,'code'),copy,del);
+  $('list').append(d);
+ });
+}
+show();
+</script>
+</body>
+</html>
